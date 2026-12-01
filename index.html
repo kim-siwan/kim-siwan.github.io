@@ -32,7 +32,7 @@
   --ar-wheel: #D8D6D0;
   --ar-grain: var(--grain);
 
-  --cover: 300px;           /* Cover Flow cover size */
+  --cover: 240px;           /* Cover Flow cover size */
   --max: 1280px;
 }
 
@@ -78,7 +78,7 @@ button { font: inherit; color: inherit; }
 .page {
   max-width: var(--max);
   margin: 0 auto;
-  padding: 96px 48px 40px;
+  padding: 96px 48px 88px;
   display: flex; flex-wrap: wrap; align-items: flex-start;
   gap: 56px 80px;
 }
@@ -99,7 +99,7 @@ button { font: inherit; color: inherit; }
 }
 .sidebar .toc a { text-decoration: none; }
 
-main { flex: 999 1 620px; min-width: 0; display: flex; flex-direction: column; gap: 128px; }
+main { flex: 999 1 620px; min-width: 0; display: flex; flex-direction: column; gap: 96px; }
 
 /* Intro */
 .intro { display: flex; flex-direction: column; gap: 28px; }
@@ -156,7 +156,7 @@ main { flex: 999 1 620px; min-width: 0; display: flex; flex-direction: column; g
 .archive a { color: var(--ar-ink); }
 .archive .ph { border-color: var(--ar-line); color: var(--ar-muted); }
 .archive-inner {
-  max-width: 1360px; margin: 0 auto; padding: 56px 40px 96px;
+  padding: 0;
   display: flex; flex-direction: column; gap: 32px;
 }
 .archive-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 32px; }
@@ -168,7 +168,7 @@ main { flex: 999 1 620px; min-width: 0; display: flex; flex-direction: column; g
 
 .stage {
   position: relative; width: 100%;
-  height: calc(var(--cover) + 110px);
+  height: calc(var(--cover) + 72px);
   perspective: 1100px; overflow: hidden;
   touch-action: pan-y;
 }
@@ -190,9 +190,9 @@ main { flex: 999 1 620px; min-width: 0; display: flex; flex-direction: column; g
 .now h3 { margin: 0; font-size: 30px; font-weight: 500; letter-spacing: -0.02em; }
 .now .story { margin: 0; font-size: 16px; line-height: 1.6; color: var(--ar-muted); }
 
-.wheel-wrap { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.wheel-wrap { display: flex; flex-direction: column; align-items: center; gap: 24px; }
 .wheel {
-  position: relative; width: 168px; height: 168px; border-radius: 50%;
+  position: relative; width: 136px; height: 136px; border-radius: 50%;
   border: 1px solid var(--ar-line); background: var(--ar-wheel);
   cursor: grab; touch-action: none; user-select: none;
 }
@@ -206,25 +206,30 @@ main { flex: 999 1 620px; min-width: 0; display: flex; flex-direction: column; g
 .wheel .next { right: 6px; }
 .wheel .hub {
   position: absolute; left: 50%; top: 50%;
-  width: 60px; height: 60px; margin: -30px 0 0 -30px; border-radius: 50%;
+  width: 48px; height: 48px; margin: -24px 0 0 -24px; border-radius: 50%;
   background: var(--ar-bg); border: 1px solid var(--ar-rule);
   display: flex; align-items: center; justify-content: center;
   font-size: 14px; letter-spacing: 0.04em; font-variant-numeric: tabular-nums;
 }
-.wheel-hint { margin: 0; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ar-muted); }
+.wheel-hint { margin: 0; font-size: 13px; color: var(--ar-muted); }
 
 
 /* ==========================================================
    RESPONSIVE + MOTION
    ========================================================== */
+/* When the sidebar wraps above the content (narrower than ~1100px), stop it from sticking over the text */
+@media (max-width: 1100px) {
+  .sidebar { position: static; max-width: none; }
+  .sidebar .photo { max-width: 280px; }
+}
 @media (max-width: 720px) {
-  :root { --cover: 220px; }
+  :root { --cover: 200px; }
   .page { padding: 48px 16px 56px; gap: 40px; }
   .sidebar { position: static; max-width: none; }
   .sidebar .photo { max-width: 280px; }
   main { gap: 88px; }
   .item .thumb { width: 100%; }
-  .archive-inner { padding: 48px 16px 56px; }
+  .archive-inner { padding: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -278,39 +283,39 @@ main { flex: 999 1 620px; min-width: 0; display: flex; flex-direction: column; g
           <li><time>Jan 2025</time><span><span class="emoji" aria-hidden="true">📖</span> Published <cite>Get Started with Figma</cite>. <a href="https://m.infopub.co.kr/product/detail.html?product_no=707&amp;cate_no=1&amp;display_group=6" aria-label="Get Started with Figma, publisher page">↗</a></span></li>
         </ul>
       </section>
+      <section class="archive" id="archive" aria-label="Journey">
+        <div class="archive-inner">
+      
+          <div class="archive-grid">
+            <div class="player">
+              <div class="stage" data-stage></div>
+      
+              <div class="now" aria-live="polite">
+                <p class="kicker" data-now-kicker></p>
+                <h3 data-now-title></h3>
+                <p class="story" data-now-story></p>
+              </div>
+      
+              <div class="wheel-wrap">
+                <div class="wheel" data-wheel>
+                  <button type="button" class="prev" aria-label="Previous track" data-prev>
+                    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+                  </button>
+                  <button type="button" class="next" aria-label="Next track" data-next>
+                    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+                  </button>
+                  <div class="hub" aria-hidden="true" data-hub></div>
+                </div>
+                <p class="wheel-hint">drag around the wheel</p>
+              </div>
+            </div>
+      
+          </div>
+        </div>
+      </section>
     </main>
   </div>
-<section class="archive" id="archive" aria-label="Journey">
-  <div class="archive-inner">
 
-    <div class="archive-grid">
-      <div class="player">
-        <div class="stage" data-stage></div>
-
-        <div class="now" aria-live="polite">
-          <p class="kicker" data-now-kicker></p>
-          <h3 data-now-title></h3>
-          <p class="story" data-now-story></p>
-        </div>
-
-        <div class="wheel-wrap">
-          <div class="wheel" data-wheel>
-            <button type="button" class="prev" aria-label="Previous track" data-prev>
-              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
-            </button>
-            <button type="button" class="next" aria-label="Next track" data-next>
-              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
-            </button>
-            <div class="hub" aria-hidden="true" data-hub></div>
-          </div>
-          <p class="wheel-hint">Drag around the wheel</p>
-        </div>
-      </div>
-
-    </div>
-    <p class="foot journey-foot">Updated 11/30</p>
-  </div>
-</section>
 </div>
 
 <!-- ========================================================
@@ -324,18 +329,18 @@ main { flex: 999 1 620px; min-width: 0; display: flex; flex-direction: column; g
    img:    path to a square photo (e.g. "images/archive-01.jpg"); leave empty for a placeholder
    ========================================================== */
 const TRACKS = [
-  { year: '2014–2015', title: 'Art Theory', img: '', alt: '',
-    story: 'I began in Art Theory, where my interest shifted from art itself to creativity driven by technology.' },
-  { year: '2016–2020', title: 'Design + Tech', img: '', alt: '',
-    story: 'I studied digital media, UX/UI design and computing, and learned to point technology at real social needs: social gamification for single expectant mothers, a VR concert for K-pop fans, a finance app for seniors.' },
-  { year: '2019–2022', title: 'HCI + Car UX', img: '', alt: '',
-    story: 'Drawn to emerging technology, I learned UX/HCI methods in two research labs, from service blueprints and user studies to prototypes, usability tests and experiments. In graduate school, I focused on autonomous cars and robots.' },
-  { year: '2021–2025', title: 'UX Design', img: '', alt: '',
-    story: 'In industry, I sharpened user research, UX/UI design and usability testing, and learned to run projects with developers, business consultants and fellow designers.' },
-  { year: '2018–2025', title: 'Design Tool Instructor', img: '', alt: '',
-    story: 'What began as teaching friends grew into workshops and video tutorials for 150+ learners, and four guidebooks on Adobe tools and Figma.' },
-  { year: '2025 —', title: 'Human-AI at Work', img: '', alt: '',
-    story: 'I’m moving from solving assigned problems as a designer to defining the ones that matter as a researcher. I explore human–AI interaction at work, starting with a study of AI upskilling practices.' }
+  { year: '2014–2015', title: 'Art Theory', img: 'images/journey-01.jpg', alt: 'Student art exhibition with sculptures hanging from the ceiling and works laid out on long tables',
+    story: 'I started my academic journey in Art Theory, where my interest shifted from art toward technology-based creativity.' },
+  { year: '2016–2020', title: 'Design + Tech', img: 'images/journey-02.jpg', alt: 'Four team members beside their poster for a finance UX project for seniors',
+    story: 'As an undergraduate, I studied digital media, UX/UI design and computing. Through team projects such as social gamification for single expectant mothers, a VR concert for K-pop fans and a mobile finance app for seniors, I learned to apply technology to diverse societal needs.' },
+  { year: '2018–2025', title: 'Design Tool for Creativity', img: 'images/journey-03.jpg', alt: 'A hand holding a stack of four design tool guidebooks on Figma, Photoshop, Illustrator and Premiere Pro',
+    story: 'What began as casually teaching friends grew into hands-on workshops and video tutorials for more than 150 people. This passion for sharing knowledge led to four guidebooks on Adobe tools and Figma.' },
+  { year: '2019–2022', title: 'HCI + Car UX', img: 'images/journey-04.jpg', alt: 'Carola, an in-car entertainment concept: wordmark with the labels Fill a sense of presence, Express freely and actively, Embrace deep personal taste',
+    story: 'Always curious about emerging technologies, I deepened my UX/HCI skills in two research labs, from service blueprints and user studies to prototypes, usability tests and experiments for IoT services, game platforms and voice interfaces. In graduate school, I focused on autonomous cars and robots.' },
+  { year: '2021–2025', title: 'UX Design', img: 'images/journey-05.jpg', alt: 'Placing a sticky note on a wall of hand-sketched idea sheets during an ideation workshop',
+    story: 'In industry, I built my skills in user research, UX/UI design and usability testing. Managing projects with developers, business consultants and fellow designers also made me a stronger communicator.' },
+  { year: '2025 —', title: 'Human-AI at Work', img: 'images/journey-06.jpg', alt: 'University of Virginia banner on a lamppost along a tree-lined campus path',
+    story: 'I started a new journey to grow from a UX designer solving assigned problems into a researcher defining impactful ones. I explore human–AI interaction in diverse work settings, and ran my first study on AI upskilling practices.' }
 ];
 
 /* ---------- Section counts ---------- */
@@ -452,15 +457,29 @@ document.querySelector('#updates [data-count]').textContent = document.querySele
     go(sel + (e.deltaX > 0 ? 1 : -1));
   }, { passive: false });
 
-  /* Touch swipe over the covers */
-  let sx = null;
-  stage.addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; }, { passive: true });
-  stage.addEventListener('touchend', (e) => {
-    if (sx === null) return;
-    const dx = e.changedTouches[0].clientX - sx;
-    if (Math.abs(dx) > 40) go(sel + (dx < 0 ? 1 : -1));
-    sx = null;
+  /* Drag or swipe the covers sideways (mouse, pen or finger) */
+  let sx = null, dragged = false;
+  stage.style.cursor = 'grab';
+  stage.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    sx = e.clientX; dragged = false;
   });
+  stage.addEventListener('pointermove', (e) => {
+    if (sx === null) return;
+    const dx = e.clientX - sx;
+    if (Math.abs(dx) > 70) {
+      go(sel + (dx < 0 ? 1 : -1));
+      sx = e.clientX; dragged = true;
+      stage.style.cursor = 'grabbing';
+    }
+  });
+  const endDrag = () => { sx = null; stage.style.cursor = 'grab'; };
+  stage.addEventListener('pointerup', endDrag);
+  stage.addEventListener('pointercancel', endDrag);
+  stage.addEventListener('pointerleave', endDrag);
+  /* A drag should not also count as a click on a cover */
+  stage.addEventListener('click', (e) => { if (dragged) { e.stopPropagation(); e.preventDefault(); dragged = false; } }, true);
+  stage.addEventListener('dragstart', (e) => e.preventDefault());
 
   /* Click wheel: drag around the ring, ~1 track per 32° */
   let drag = false, cx = 0, cy = 0, ang = 0, acc = 0;
