@@ -1,494 +1,498 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Siwan Kim</title>
-  <meta name="description" content="Siwan Kim — PhD student in Data Science at the University of Virginia, researching human-centered AI and AI literacy in the workplace.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Covered+By+Your+Grace&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --paper:  #FAF9F5;
-      --ink:    #1C1410;
-      --ink-60: rgba(28, 20, 16, 0.6);
-      --ink-40: rgba(28, 20, 16, 0.4);
-      --ink-15: rgba(28, 20, 16, 0.15);
-      --orange: #FF6037;
-      --hand:   "Covered By Your Grace", cursive;
-      --sans:   "DM Sans", system-ui, sans-serif;
-    }
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Siwan Kim</title>
+<meta name="description" content="Siwan Kim — PhD student in Data Science at the University of Virginia, researching human-centered AI.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/* ==========================================================
+   TOKENS — change colors / sizes here
+   ========================================================== */
+:root {
+  --bg: #E4E3DF;
+  --ink: #111111;
+  --ink-2: #2B2A27;
+  --muted: #55534E;
+  --link: #4A4843;
+  --rule: #C4C1BA;
+  --rule-strong: #111111;
+  --placeholder: #8A877F;
+  --grain: 0.18;
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+  --ar-bg: var(--bg);
+  --ar-ink: var(--ink);
+  --ar-muted: var(--muted);
+  --ar-rule: var(--rule);
+  --ar-line: #A9A69F;
+  --ar-tile: #D3D1CB;
+  --ar-wheel: #D8D6D0;
+  --ar-grain: var(--grain);
 
-    html { scroll-behavior: smooth; }
+  --cover: 300px;           /* Cover Flow cover size */
+  --max: 1280px;
+}
 
-    body {
-      background: var(--paper);
-      color: var(--ink);
-      font-family: var(--sans);
-      font-size: 16px;
-      line-height: 1.6;
-      -webkit-font-smoothing: antialiased;
-    }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: Inter, system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--link); }
+a:hover { color: var(--ink); }
+img { display: block; max-width: 100%; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 
-    a { color: inherit; }
+/* Grain overlay (one SVG noise tile, reused) */
+.grain { position: relative; isolation: isolate; }
+.grain::after {
+  content: "";
+  position: absolute; inset: 0;
+  pointer-events: none;
+  z-index: 10;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: var(--grain);
+  mix-blend-mode: multiply;
+}
 
-    .wrap {
-      max-width: 680px;
-      margin: 0 auto;
-      padding: 0 1.5rem;
-    }
+/* Placeholder boxes (delete the class once a real image is in) */
+.ph {
+  border: 1px dashed #6E6B64;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--muted); text-align: center; padding: 8px;
+}
+.todo { color: var(--placeholder); }
 
-    /* ── TOP BAR ── */
-    .topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      padding: 2rem 0 0;
-    }
-    .brand {
-      font-family: var(--hand);
-      font-size: 1.7rem;
-      line-height: 1;
-      text-decoration: none;
-    }
-    .topbar nav {
-      display: flex;
-      gap: 1.4rem;
-      font-size: 0.9rem;
-      font-weight: 500;
-    }
-    .topbar nav a {
-      text-decoration: none;
-      color: var(--ink-60);
-      transition: color 0.15s;
-    }
-    .topbar nav a:hover { color: var(--ink); }
+/* ==========================================================
+   MAIN — sidebar + content
+   ========================================================== */
+.page {
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: 96px 48px 40px;
+  display: flex; flex-wrap: wrap; align-items: flex-start;
+  gap: 56px 80px;
+}
 
-    /* ── HERO ── */
-    .hero { padding: 6rem 0 4.5rem; }
+.sidebar {
+  flex: 1 1 240px; max-width: 320px; min-width: 0;
+  display: flex; flex-direction: column; gap: 28px;
+  position: sticky; top: 48px;
+}
+.sidebar .photo { width: 100%; height: auto; }
+.sidebar h1 { margin: 0; font-size: 24px; font-weight: 600; letter-spacing: -0.015em; }
+.sidebar .affil { margin: 6px 0 0; font-size: 15px; line-height: 1.5; color: var(--link); }
+.sidebar .links { display: flex; flex-direction: column; gap: 10px; font-size: 16px; }
+.sidebar .links a { color: var(--ink); text-underline-offset: 4px; }
+.sidebar .toc {
+  display: flex; flex-direction: column; gap: 8px;
+  padding-top: 20px; border-top: 1px solid #A9A69F; font-size: 14px;
+}
+.sidebar .toc a { text-decoration: none; }
 
-    .hero h1 {
-      font-size: clamp(2.2rem, 6vw, 3.2rem);
-      font-weight: 600;
-      letter-spacing: -0.03em;
-      line-height: 1.1;
-      margin-bottom: 2.2rem;
-    }
-    .hero h1 .wave { display: inline-block; }
+main { flex: 999 1 620px; min-width: 0; display: flex; flex-direction: column; gap: 128px; }
 
-    .fact-list { list-style: none; margin-bottom: 2.4rem; }
-    .fact {
-      display: grid;
-      grid-template-columns: 7.5rem 1fr;
-      gap: 0.6rem;
-      padding: 0.45rem 0;
-      font-size: 0.95rem;
-    }
-    .fact dt, .fact .k {
-      color: var(--ink-40);
-      font-weight: 500;
-      white-space: nowrap;
-    }
-    .fact .k::after { content: " →"; color: var(--orange); }
-    .fact .v { font-weight: 500; }
+/* Intro */
+.intro { display: flex; flex-direction: column; gap: 28px; }
+.intro .hello { margin: 0; font-size: 17px; color: var(--link); }
+.intro .statement {
+  margin: 0; max-width: 30ch;
+  font-size: clamp(26px, 3vw, 36px); line-height: 1.28; letter-spacing: -0.022em;
+}
+.intro .creds { margin: 0; max-width: 58ch; font-size: 17px; line-height: 1.6; color: var(--ink-2); }
 
-    .bio p {
-      font-size: 0.95rem;
-      color: var(--ink-60);
-      max-width: 56ch;
-      margin-bottom: 0.8rem;
-    }
-    .link-orange {
-      color: var(--ink);
-      text-decoration: underline;
-      text-decoration-color: var(--orange);
-      text-underline-offset: 3px;
-    }
-    .link-orange:hover { text-decoration-color: var(--ink); }
+/* Section label with count */
+.label {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 16px;
+  padding-bottom: 12px; border-bottom: 1px solid var(--rule-strong);
+}
+.label h2 { margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; }
+.label .count { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.label-title { display: inline-flex; align-items: baseline; gap: 8px; }
+.more-btn {
+  margin: -12px 0; padding: 12px 0; border: 0; background: transparent; cursor: pointer;
+  font-size: 13px; font-weight: 500; color: var(--link);
+  text-decoration: underline; text-underline-offset: 4px;
+}
+.more-btn:hover { color: var(--ink); }
 
-    /* ── JOURNEY (scrollytelling) ── */
-    .journey { position: relative; height: 320vh; }
+/* Updates */
+.updates ul { list-style: none; margin: 0; padding: 0; }
+.updates li {
+  display: flex; flex-wrap: wrap; gap: 4px 32px;
+  padding: 16px 0; border-bottom: 1px solid var(--rule);
+  font-size: 17px; line-height: 1.5;
+}
+.updates time { flex: 0 0 88px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.updates li > span { flex: 1 1 320px; min-width: 0; }
+.updates li a { white-space: nowrap; text-decoration: none; padding: 0 2px; }
+.updates cite { font-style: italic; }
+.updates .emoji { margin-right: 2px; }
+.updates li.is-hidden { display: none; }
+.text-btn {
+  align-self: flex-start; min-height: 44px; margin-top: 4px; padding: 0;
+  border: 0; background: transparent; cursor: pointer;
+  font-size: 14px; font-weight: 500; color: var(--link);
+  text-decoration: underline; text-underline-offset: 4px;
+}
+.updates { display: flex; flex-direction: column; }
 
-    .journey-sticky {
-      position: sticky;
-      top: 0;
-      height: 100vh;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      overflow: hidden;
-    }
+.foot { margin: 0; font-size: 13px; color: var(--muted); }
+.journey-foot { align-self: center; }
 
-    .journey-title {
-      font-family: var(--hand);
-      font-size: clamp(1.8rem, 4vw, 2.4rem);
-      text-align: center;
-      color: var(--ink);
-      margin-bottom: 0.4rem;
-    }
-    .journey-hint {
-      text-align: center;
-      font-size: 0.8rem;
-      color: var(--ink-40);
-      margin-bottom: 1rem;
-    }
+/* ==========================================================
+   ARCHIVE — Cover Flow
+   ========================================================== */
+.archive { color: var(--ar-ink); overflow: hidden; }
+.archive a { color: var(--ar-ink); }
+.archive .ph { border-color: var(--ar-line); color: var(--ar-muted); }
+.archive-inner {
+  max-width: 1360px; margin: 0 auto; padding: 56px 40px 96px;
+  display: flex; flex-direction: column; gap: 32px;
+}
+.archive-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 32px; }
+.archive-head h2 { margin: 0; font-size: 14px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; }
+.archive-head p { margin: 0; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ar-muted); }
 
-    .journey-svg-holder {
-      width: min(960px, 94vw);
-      margin: 0 auto;
-    }
-    .journey svg { width: 100%; height: auto; max-height: calc(100vh - 150px); display: block; margin: 0 auto; }
+.archive-grid { display: flex; flex-wrap: wrap; gap: 40px 56px; align-items: flex-start; }
+.player { flex: 1 1 100%; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 28px; }
 
-    /* sketch strokes */
-    .coast {
-      fill: none;
-      stroke: var(--ink-40);
-      stroke-width: 1.6;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-    }
-    .route {
-      fill: none;
-      stroke: var(--orange);
-      stroke-width: 2.4;
-      stroke-linecap: round;
-      stroke-dasharray: 7 7;
-    }
-    .route-cover {
-      fill: none;
-      stroke: var(--paper);
-      stroke-width: 4;
-      stroke-linecap: butt;
-    }
-    .milestone { opacity: 0; transition: opacity 0.45s ease, transform 0.45s ease; transform: translateY(6px); }
-    .milestone.on { opacity: 1; transform: translateY(0); }
-    .milestone circle.dot { fill: var(--orange); }
-    .milestone circle.ring { fill: none; stroke: var(--orange); stroke-width: 1.4; }
-    .m-label {
-      font-family: var(--hand);
-      font-size: 21px;
-      fill: var(--ink);
-    }
-    .m-sub {
-      font-family: var(--sans);
-      font-size: 11.5px;
-      font-weight: 500;
-      fill: var(--ink-60);
-    }
-    .m-year {
-      font-family: var(--sans);
-      font-size: 10.5px;
-      font-weight: 600;
-      fill: var(--orange);
-      letter-spacing: 0.04em;
-    }
-    .geo-label {
-      font-family: var(--hand);
-      font-size: 17px;
-      fill: var(--ink-40);
-    }
-    .plane { opacity: 0; }
-    .plane.on { opacity: 1; }
+.stage {
+  position: relative; width: 100%;
+  height: calc(var(--cover) + 110px);
+  perspective: 1100px; overflow: hidden;
+  touch-action: pan-y;
+}
+.cover {
+  position: absolute; left: 50%; top: 28px;
+  width: var(--cover); height: var(--cover);
+  margin-left: calc(var(--cover) / -2);
+  padding: 0; border: 0; cursor: pointer;
+  background: var(--ar-tile);
+  transition: transform .55s cubic-bezier(.2,.7,.2,1), opacity .4s ease, filter .55s ease;
+  -webkit-box-reflect: below 2px linear-gradient(transparent 62%, rgba(255,255,255,0.18));
+}
+.cover img { width: 100%; height: 100%; object-fit: cover; }
+.cover .ph { position: absolute; inset: 0; border: 0; }
+.cover.bonus { background: transparent; border: 1px dashed var(--ar-line); }
 
-    /* ── SECTIONS ── */
-    section.block { padding: 4.5rem 0 0; }
-    section.block:last-of-type { padding-bottom: 4rem; }
+.now { text-align: center; display: flex; flex-direction: column; gap: 10px; max-width: 560px; min-height: 150px; }
+.now .kicker { margin: 0; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ar-muted); font-variant-numeric: tabular-nums; }
+.now h3 { margin: 0; font-size: 30px; font-weight: 500; letter-spacing: -0.02em; }
+.now .story { margin: 0; font-size: 16px; line-height: 1.6; color: var(--ar-muted); }
 
-    .block-heading {
-      font-size: 0.85rem;
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--ink-40);
-      margin-bottom: 1.2rem;
-    }
+.wheel-wrap { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.wheel {
+  position: relative; width: 168px; height: 168px; border-radius: 50%;
+  border: 1px solid var(--ar-line); background: var(--ar-wheel);
+  cursor: grab; touch-action: none; user-select: none;
+}
+.wheel.is-dragging { cursor: grabbing; }
+.wheel button {
+  position: absolute; top: 50%; margin-top: -22px;
+  width: 44px; height: 44px; border: 0; background: transparent; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+}
+.wheel .prev { left: 6px; }
+.wheel .next { right: 6px; }
+.wheel .hub {
+  position: absolute; left: 50%; top: 50%;
+  width: 60px; height: 60px; margin: -30px 0 0 -30px; border-radius: 50%;
+  background: var(--ar-bg); border: 1px solid var(--ar-rule);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; letter-spacing: 0.04em; font-variant-numeric: tabular-nums;
+}
+.wheel-hint { margin: 0; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ar-muted); }
 
-    /* News list */
-    .news-list { list-style: none; }
-    .news-item {
-      display: grid;
-      grid-template-columns: 5.5rem 1fr;
-      gap: 0.6rem;
-      padding: 0.6rem 0;
-      border-top: 1px solid var(--ink-15);
-      align-items: start;
-    }
-    .news-item:last-child { border-bottom: 1px solid var(--ink-15); }
-    .news-date {
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: var(--orange);
-      white-space: nowrap;
-      padding-top: 0.1rem;
-    }
-    .news-text { font-size: 0.9rem; color: var(--ink); }
 
-    /* ── MOBILE ── */
-    @media (max-width: 640px) {
-      .m-sub, .geo-label { display: none; }
-      .m-label { font-size: 30px; }
-      .m-year { font-size: 16px; }
-      .hero { padding: 4rem 0 3rem; }
-      .fact { grid-template-columns: 6.2rem 1fr; font-size: 0.88rem; }
-      .journey { height: 260vh; }
-      .topbar nav { gap: 1rem; }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      html { scroll-behavior: auto; }
-      .milestone { transition: none; }
-    }
-  </style>
+/* ==========================================================
+   RESPONSIVE + MOTION
+   ========================================================== */
+@media (max-width: 720px) {
+  :root { --cover: 220px; }
+  .page { padding: 48px 16px 56px; gap: 40px; }
+  .sidebar { position: static; max-width: none; }
+  .sidebar .photo { max-width: 280px; }
+  main { gap: 88px; }
+  .item .thumb { width: 100%; }
+  .archive-inner { padding: 48px 16px 56px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .cover { transition: none; }
+}
+</style>
 </head>
 <body>
 
-<header class="wrap topbar">
-  <a class="brand" href="/">Siwan Kim</a>
-  <nav>
-    <a href="https://www.linkedin.com/in/kimux0103" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-    <a href="https://datascience.virginia.edu/people/siwan-kim" target="_blank" rel="noopener noreferrer">Contact</a>
-    <a href="/files/CV_SIWANKIM_2025_Fall.pdf" target="_blank" rel="noopener noreferrer">CV</a>
-  </nav>
-</header>
+<!-- ========================================================
+     MAIN PAGE
+     ======================================================== -->
+<div class="grain">
+  <div class="page">
 
-<main>
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <img class="photo" src="images/profile.jpg" alt="Portrait of Siwan Kim">
 
-  <!-- ══ HERO ══ -->
-  <section class="wrap hero">
-    <h1>Hi, this is Siwan <span class="wave">👋</span></h1>
+      <h1>Siwan Kim</h1>
 
-    <ul class="fact-list">
-      <li class="fact"><span class="k">Based in</span><span class="v">Charlottesville, Virginia</span></li>
-      <li class="fact"><span class="k">Currently</span><span class="v">PhD Student @ UVA School of Data Science</span></li>
-      <li class="fact"><span class="k">Previously</span><span class="v">LG CNS · Motrex · Yonsei</span></li>
-      <li class="fact"><span class="k">Researching</span><span class="v">Human-centered AI · AI literacy in the workplace</span></li>
-    </ul>
+      <nav class="links" aria-label="Links">
+        <a href="https://www.linkedin.com/in/kimux0103">LinkedIn</a>
+        <a href="files/CV_SiwanKim_2026.pdf">CV</a>
+      </nav>
+    </aside>
 
-    <div class="bio">
-      <p>
-        I'm a first-year PhD student in the
-        <a class="link-orange" href="https://datascience.virginia.edu/">School of Data Science at the University of Virginia</a>,
-        advised by <a class="link-orange" href="https://nuryildirim.github.io/">Dr. Nur Yildirim</a>
-        in the <a class="link-orange" href="https://humanaidesign.org/">Human+AI Design Lab</a>.
-      </p>
-      <p>
-        I approach HCI research drawing on my industry experience as a UX designer
-        and an interdisciplinary academic background.
-      </p>
-    </div>
-  </section>
+    <main>
 
-  <!-- ══ JOURNEY ══ -->
-  <section class="journey" id="journey">
-    <div class="journey-sticky">
-      <p class="journey-title">my journey so far</p>
-      <p class="journey-hint">keep scrolling — the route draws itself</p>
-      <div class="journey-svg-holder">
-        <svg id="journey-svg" viewBox="0 0 960 430" xmlns="http://www.w3.org/2000/svg" aria-label="Journey map from Seoul, Korea to Charlottesville, Virginia">
+      <!-- Intro -->
+      <section class="intro" id="intro">
+        <p class="hello">Hi, this is Siwan.</p>
+        <p class="creds">I’m a second-year PhD student in the <a href="https://datascience.virginia.edu/">School of Data Science</a> at the University of Virginia, advised by <a href="https://nuryildirim.github.io/">Dr. Nur Yildirim</a> in the <a href="https://humanaidesign.org/">Human+AI Design Lab</a>. Before my PhD, I worked as a UX designer in the IT industry, improving complex IT systems for employees in finance, HR and manufacturing.</p>
+        <p class="statement">Now, I study how AI is reshaping knowledge work, with a focus on workforce upskilling and the future of human expertise.</p>
+      </section>
 
-          <!-- Korea peninsula (simplified sketch, left) -->
-          <path class="coast" id="coast-korea" d="M120,96
-            C132,88 148,90 156,102
-            C166,116 160,132 168,146
-            C178,162 176,182 168,198
-            C162,212 166,228 156,240
-            C146,254 128,258 118,270
-            C110,280 96,282 90,270
-            C84,258 92,246 88,232
-            C84,216 74,202 80,186
-            C86,172 80,154 90,140
-            C98,128 108,106 120,96 Z" />
-          <!-- Jeju hint -->
-          <path class="coast" id="coast-jeju" d="M96,300 C104,294 118,296 120,304 C122,312 108,318 98,314 C92,310 92,304 96,300 Z" />
+      <!-- Updates: newest first. The first 3 show; the rest fold behind the button. -->
+      <section class="updates" id="updates" data-show="3">
+        <div class="label">
+          <span class="label-title"><h2>Updates</h2><span class="count" data-count></span></span>
+          <button type="button" class="more-btn" aria-expanded="false" aria-controls="updates-list" hidden>Show all</button>
+        </div>
+        <ul id="updates-list">
+          <li><time>Nov 2026</time><span><span class="emoji" aria-hidden="true">👩🏻‍💻</span> Co-designed and co-facilitated six-week professional learning for UVA Staff. <a href="https://scps.connectcatalog.its.virginia.edu/courses/leading-with-ai" aria-label="Leading with AI course page">↗</a></span></li>
+          <li><time>Oct 2026</time><span><span class="emoji" aria-hidden="true">📺</span> Talked about Human-centered AI at work on CBS19’s “Inside the Numbers.” <a href="https://datascience.virginia.edu/news/siwan-kim-discusses-human-centered-ai-work-cbs19-inside-numbers" aria-label="Watch the CBS19 interview">↗</a></span></li>
+          <li><time>Apr 2026</time><span><span class="emoji" aria-hidden="true">✈️</span> Attending CHI ’26 as a student volunteer and presenting a position paper at the Workshop on Data Literacy. <a href="https://drive.google.com/file/d/1uQMGc6J9dm9ixExLHSIghylStypjgow4/view?usp=sharing" aria-label="Read the position paper (PDF)">↗</a></span></li>
+          <li><time>Feb 2026</time><span><span class="emoji" aria-hidden="true">🏁</span> Served as a judge at Hack to the Beat 2026, hosted at UVA.</span></li>
+          <li><time>Feb 2026</time><span><span class="emoji" aria-hidden="true">🎙</span> Delivered a talk on human-centered design and an introduction to Figma.</span></li>
+          <li><time>Jan 2026</time><span><span class="emoji" aria-hidden="true">🌱</span> Co-founded Human × Design × Data, the first design-focused community within the School of Data Science.</span></li>
+          <li><time>Aug 2025</time><span><span class="emoji" aria-hidden="true">🎓</span> Started my PhD at the University of Virginia, School of Data Science.</span></li>
+          <li><time>Jan 2025</time><span><span class="emoji" aria-hidden="true">📖</span> Published <cite>Get Started with Figma</cite>. <a href="https://m.infopub.co.kr/product/detail.html?product_no=707&amp;cate_no=1&amp;display_group=6" aria-label="Get Started with Figma, publisher page">↗</a></span></li>
+        </ul>
+      </section>
+    </main>
+  </div>
+<section class="archive" id="archive" aria-label="Journey">
+  <div class="archive-inner">
 
-          <!-- US east coast (simplified sketch, right) -->
-          <path class="coast" id="coast-us" d="M700,120
-            C724,110 752,114 776,108
-            C800,102 826,108 846,120
-            C862,130 878,144 884,162
-            C890,180 882,196 886,214
-            C890,232 878,246 862,252
-            C844,258 830,272 810,274
-            C792,276 778,266 760,268
-            C740,270 722,262 712,246
-            C702,230 704,210 696,194
-            C688,176 682,156 688,140
-            C692,130 692,124 700,120 Z" />
+    <div class="archive-grid">
+      <div class="player">
+        <div class="stage" data-stage></div>
 
-          <!-- geographic labels -->
-          <text class="geo-label" x="70" y="76">South Korea</text>
-          <text class="geo-label" x="812" y="96">Virginia, USA</text>
+        <div class="now" aria-live="polite">
+          <p class="kicker" data-now-kicker></p>
+          <h3 data-now-title></h3>
+          <p class="story" data-now-story></p>
+        </div>
 
-          <!-- flight route: Seoul → Charlottesville (drawn by scroll) -->
-          <path class="route" id="route" d="M150,170
-            C170,196 178,232 210,252
-            C246,274 290,262 330,282
-            C374,304 410,342 462,352
-            C520,362 574,338 626,314
-            C672,292 714,258 762,216
-            C778,202 790,190 796,180" />
-          <!-- cover erases the not-yet-drawn part; length set by JS -->
-          <path class="route-cover" id="route-cover" d="M150,170
-            C170,196 178,232 210,252
-            C246,274 290,262 330,282
-            C374,304 410,342 462,352
-            C520,362 574,338 626,314
-            C672,292 714,258 762,216
-            C778,202 790,190 796,180" />
-
-          <!-- little plane that rides the route -->
-          <g class="plane" id="plane">
-            <path d="M0,-7 L2,-1 L9,1 L2,3 L0,9 L-2,3 L-9,1 L-2,-1 Z" fill="var(--orange)"/>
-          </g>
-
-          <!-- ── milestones (revealed in order) ── -->
-          <g class="milestone" data-at="0.02" id="m-ewha">
-            <circle class="ring" cx="150" cy="170" r="9"/>
-            <circle class="dot" cx="150" cy="170" r="4"/>
-            <text class="m-year" x="168" y="150">2016</text>
-            <text class="m-label" x="168" y="170">Ewha Womans Univ.</text>
-            <text class="m-sub" x="168" y="188">B.S. Content Convergence · Seoul</text>
-          </g>
-
-          <g class="milestone" data-at="0.18" id="m-yonsei">
-            <circle class="ring" cx="210" cy="252" r="9"/>
-            <circle class="dot" cx="210" cy="252" r="4"/>
-            <text class="m-year" x="230" y="212">2020</text>
-            <text class="m-label" x="230" y="232">Yonsei Univ.</text>
-            <text class="m-sub" x="230" y="248">M.S. Information Systems, UX · Seoul</text>
-          </g>
-
-          <g class="milestone" data-at="0.38" id="m-lgcns">
-            <circle class="ring" cx="330" cy="282" r="9"/>
-            <circle class="dot" cx="330" cy="282" r="4"/>
-            <text class="m-year" x="310" y="316" text-anchor="end">2022</text>
-            <text class="m-label" x="310" y="336" text-anchor="end">LG CNS</text>
-            <text class="m-sub" x="310" y="352" text-anchor="end">User Experience Specialist · Seoul</text>
-          </g>
-
-          <g class="milestone" data-at="0.62" id="m-flight">
-            <text class="m-label" x="500" y="300" text-anchor="middle">across the Pacific ✈</text>
-            <text class="m-sub" x="500" y="318" text-anchor="middle">14 hours, 11,000 km, one big leap</text>
-          </g>
-
-          <g class="milestone" data-at="0.97" id="m-uva">
-            <circle class="ring" cx="796" cy="180" r="9"/>
-            <circle class="dot" cx="796" cy="180" r="4"/>
-            <text class="m-year" x="700" y="322">2025 — PRESENT</text>
-            <text class="m-label" x="700" y="342">University of Virginia</text>
-            <text class="m-sub" x="700" y="360">PhD in Data Science · Human+AI Design Lab</text>
-          </g>
-        </svg>
+        <div class="wheel-wrap">
+          <div class="wheel" data-wheel>
+            <button type="button" class="prev" aria-label="Previous track" data-prev>
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+            </button>
+            <button type="button" class="next" aria-label="Next track" data-next>
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+            </button>
+            <div class="hub" aria-hidden="true" data-hub></div>
+          </div>
+          <p class="wheel-hint">Drag around the wheel</p>
+        </div>
       </div>
+
     </div>
-  </section>
+    <p class="foot journey-foot">Updated 11/30</p>
+  </div>
+</section>
+</div>
 
-  <!-- ══ NEWS ══ -->
-  <section class="wrap block" id="news">
-    <p class="block-heading">News</p>
-    <ul class="news-list">
-      <li class="news-item">
-        <span class="news-date">Apr 2026</span>
-        <span class="news-text">✈️ Attending CHI '26 as a student volunteer and presenting a position paper at the Workshop on Data Literacy.</span>
-      </li>
-      <li class="news-item">
-        <span class="news-date">Feb 2026</span>
-        <span class="news-text">🏁 Served as a judge at Hack to the Beat 2026, hosted at UVA.</span>
-      </li>
-      <li class="news-item">
-        <span class="news-date">Feb 2026</span>
-        <span class="news-text">🎙 Delivered a talk on human-centered design and an introduction to Figma.</span>
-      </li>
-      <li class="news-item">
-        <span class="news-date">Jan 2026</span>
-        <span class="news-text">🌱 Co-founded Human Design Data, the first design-focused community within the School of Data Science.</span>
-      </li>
-      <li class="news-item">
-        <span class="news-date">Aug 2025</span>
-        <span class="news-text">🎓 Started my PhD at the University of Virginia, School of Data Science.</span>
-      </li>
-      <li class="news-item">
-        <span class="news-date">Jan 2025</span>
-        <span class="news-text">📖 Published Starting Figma Today.</span>
-      </li>
-    </ul>
-  </section>
+<!-- ========================================================
+     ARCHIVE — tracks are edited in the TRACKS list in the script below
+     ======================================================== -->
 
-</main>
 
 <script>
+/* ==========================================================
+   JOURNEY — edit here. One entry per chapter.
+   img:    path to a square photo (e.g. "images/archive-01.jpg"); leave empty for a placeholder
+   ========================================================== */
+const TRACKS = [
+  { year: '2014–2015', title: 'Art Theory', img: '', alt: '',
+    story: 'I began in Art Theory, where my interest shifted from art itself to creativity driven by technology.' },
+  { year: '2016–2020', title: 'Design + Tech', img: '', alt: '',
+    story: 'I studied digital media, UX/UI design and computing, and learned to point technology at real social needs: social gamification for single expectant mothers, a VR concert for K-pop fans, a finance app for seniors.' },
+  { year: '2019–2022', title: 'HCI + Car UX', img: '', alt: '',
+    story: 'Drawn to emerging technology, I learned UX/HCI methods in two research labs, from service blueprints and user studies to prototypes, usability tests and experiments. In graduate school, I focused on autonomous cars and robots.' },
+  { year: '2021–2025', title: 'UX Design', img: '', alt: '',
+    story: 'In industry, I sharpened user research, UX/UI design and usability testing, and learned to run projects with developers, business consultants and fellow designers.' },
+  { year: '2018–2025', title: 'Design Tool Instructor', img: '', alt: '',
+    story: 'What began as teaching friends grew into workshops and video tutorials for 150+ learners, and four guidebooks on Adobe tools and Figma.' },
+  { year: '2025 —', title: 'Human-AI at Work', img: '', alt: '',
+    story: 'I’m moving from solving assigned problems as a designer to defining the ones that matter as a researcher. I explore human–AI interaction at work, starting with a study of AI upskilling practices.' }
+];
+
+/* ---------- Section counts ---------- */
+const pad = (n) => String(n).padStart(2, '0');
+document.querySelector('#updates [data-count]').textContent = document.querySelectorAll('#updates li').length;
+
+/* ---------- Updates: show N, fold the rest ---------- */
 (function () {
-  var section = document.getElementById('journey');
-  var route = document.getElementById('route');
-  var cover = document.getElementById('route-cover');
-  var plane = document.getElementById('plane');
-  var coasts = [
-    document.getElementById('coast-korea'),
-    document.getElementById('coast-jeju'),
-    document.getElementById('coast-us')
-  ];
-  var milestones = Array.prototype.slice.call(document.querySelectorAll('.milestone'));
-  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const sec = document.getElementById('updates');
+  const show = parseInt(sec.dataset.show, 10) || 3;
+  const items = [...sec.querySelectorAll('li')];
+  const btn = sec.querySelector('.more-btn');
+  const extra = items.slice(show);
+  if (!extra.length) return;
+  let open = false;
+  const render = () => {
+    extra.forEach((li) => li.classList.toggle('is-hidden', !open));
+    btn.textContent = open ? 'Show less' : 'Show all';
+    btn.setAttribute('aria-expanded', String(open));
+  };
+  btn.hidden = false;
+  btn.addEventListener('click', () => { open = !open; render(); });
+  render();
+})();
 
-  var routeLen = route.getTotalLength();
-  cover.setAttribute('stroke-dasharray', routeLen);
+/* ---------- Archive: Cover Flow ---------- */
+(function () {
+  const root = document.getElementById('archive');
+  const stage = root.querySelector('[data-stage]');
+  const hub = root.querySelector('[data-hub]');
+  const wheel = root.querySelector('[data-wheel]');
+  const n = TRACKS.length;
+  /* Opens on the most recent track that has a photo; set START to a number to override. */
+  const START = null;
+  const lastWithImg = TRACKS.map((t, i) => (t.img ? i : -1)).filter((i) => i >= 0).pop();
+  let sel = START ?? (lastWithImg ?? 0);
 
-  // coastline draw-in setup
-  coasts.forEach(function (c) {
-    var len = c.getTotalLength();
-    c.dataset.len = len;
-    c.style.strokeDasharray = len;
+  const label = (t, i) => (t.bonus ? 'Bonus track' : 'Track ' + pad(i + 1));
+
+  const media = (t, cls) => {
+    if (t.img) {
+      const img = document.createElement('img');
+      img.src = t.img; img.alt = t.alt || ''; img.loading = 'lazy';
+      img.onerror = () => img.replaceWith(placeholder(t));
+      return img;
+    }
+    return placeholder(t);
+  };
+  const placeholder = (t) => {
+    const s = document.createElement('span');
+    s.className = 'ph';
+    s.textContent = t.bonus ? 'Coming soon' : 'Photo';
+    return s;
+  };
+
+  const covers = TRACKS.map((t, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'cover' + (t.bonus ? ' bonus' : '');
+    b.setAttribute('aria-label', `${label(t, i)}: ${t.title}`);
+    if (!t.bonus) b.appendChild(media(t));
+    else b.appendChild(placeholder(t));
+    b.addEventListener('click', () => go(i));
+    stage.appendChild(b);
+    return b;
   });
 
-  function setProgress(p) {
-    p = Math.max(0, Math.min(1, p));
 
-    // 0 → 0.15 : coastlines sketch in
-    var cp = Math.min(1, p / 0.15);
-    coasts.forEach(function (c) {
-      c.style.strokeDashoffset = (1 - cp) * c.dataset.len;
+  function layout() {
+    const size = parseFloat(getComputedStyle(root).getPropertyValue('--cover')) || 300;
+    covers.forEach((c, i) => {
+      const d = i - sel, a = Math.abs(d), s = Math.sign(d);
+      const tx = d === 0 ? 0 : s * (size * 0.62 + (a - 1) * size * 0.26);
+      const tz = d === 0 ? 0 : -size * 0.7;
+      const ry = d === 0 ? 0 : -s * 62;
+      c.style.transform = `translateX(${tx}px) translateZ(${tz}px) rotateY(${ry}deg)`;
+      c.style.zIndex = 100 - a;
+      c.style.opacity = a > 4 ? 0 : 1;
+      c.style.filter = `brightness(${d === 0 ? 1 : 0.94})`;
+      c.tabIndex = a > 4 ? -1 : 0;
+      c.setAttribute('aria-current', String(d === 0));
     });
+    const t = TRACKS[sel];
+    root.querySelector('[data-now-kicker]').textContent = t.year;
+    root.querySelector('[data-now-title]').textContent = t.title;
+    root.querySelector('[data-now-story]').textContent = t.story;
+    hub.textContent = t.bonus ? '+' : pad(sel + 1);
+  }
 
-    // 0.1 → 1 : route draws
-    var rp = Math.max(0, (p - 0.1) / 0.9);
-    cover.setAttribute('stroke-dashoffset', -routeLen * rp);
+  function go(i) {
+    const next = Math.max(0, Math.min(n - 1, i));
+    if (next === sel) return;
+    sel = next;
+    layout();
+  }
 
-    // plane rides the tip of the route
-    if (rp > 0.01 && rp < 0.995) {
-      var pt = route.getPointAtLength(routeLen * rp);
-      var ahead = route.getPointAtLength(Math.min(routeLen, routeLen * rp + 2));
-      var angle = Math.atan2(ahead.y - pt.y, ahead.x - pt.x) * 180 / Math.PI;
-      plane.setAttribute('transform', 'translate(' + pt.x + ',' + pt.y + ') rotate(' + (angle - 90) + ')');
-      plane.classList.add('on');
-    } else {
-      plane.classList.remove('on');
+  root.querySelector('[data-prev]').addEventListener('click', () => go(sel - 1));
+  root.querySelector('[data-next]').addEventListener('click', () => go(sel + 1));
+
+  /* Arrow keys while focus is inside the archive */
+  root.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') { e.preventDefault(); go(sel + 1); }
+    if (e.key === 'ArrowLeft')  { e.preventDefault(); go(sel - 1); }
+  });
+
+  /* Horizontal trackpad swipe over the covers */
+  let lastWheel = 0;
+  stage.addEventListener('wheel', (e) => {
+    if (Math.abs(e.deltaX) < 12 || Math.abs(e.deltaX) < Math.abs(e.deltaY)) return;
+    e.preventDefault();
+    const now = Date.now();
+    if (now - lastWheel < 220) return;
+    lastWheel = now;
+    go(sel + (e.deltaX > 0 ? 1 : -1));
+  }, { passive: false });
+
+  /* Touch swipe over the covers */
+  let sx = null;
+  stage.addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; }, { passive: true });
+  stage.addEventListener('touchend', (e) => {
+    if (sx === null) return;
+    const dx = e.changedTouches[0].clientX - sx;
+    if (Math.abs(dx) > 40) go(sel + (dx < 0 ? 1 : -1));
+    sx = null;
+  });
+
+  /* Click wheel: drag around the ring, ~1 track per 32° */
+  let drag = false, cx = 0, cy = 0, ang = 0, acc = 0;
+  const angle = (e) => Math.atan2(e.clientY - cy, e.clientX - cx) * 180 / Math.PI;
+  wheel.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('button')) return;
+    const r = wheel.getBoundingClientRect();
+    cx = r.left + r.width / 2; cy = r.top + r.height / 2;
+    ang = angle(e); acc = 0; drag = true;
+    wheel.classList.add('is-dragging');
+    wheel.setPointerCapture(e.pointerId);
+  });
+  wheel.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    const a = angle(e);
+    let d = a - ang;
+    if (d > 180) d -= 360;
+    if (d < -180) d += 360;
+    ang = a; acc += d;
+    while (Math.abs(acc) >= 32) {
+      const dir = acc > 0 ? 1 : -1;
+      acc -= dir * 32;
+      go(sel + dir);
     }
+  });
+  const stop = () => { drag = false; wheel.classList.remove('is-dragging'); };
+  wheel.addEventListener('pointerup', stop);
+  wheel.addEventListener('pointercancel', stop);
 
-    // milestones pop in as the route passes them
-    milestones.forEach(function (m) {
-      m.classList.toggle('on', rp >= parseFloat(m.dataset.at));
-    });
-  }
-
-  if (reduced) {
-    setProgress(1);
-    return;
-  }
-
-  function onScroll() {
-    var rect = section.getBoundingClientRect();
-    var total = rect.height - window.innerHeight;
-    var p = total > 0 ? -rect.top / total : 1;
-    setProgress(p);
-  }
-
-  window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', onScroll);
-  onScroll();
+  window.addEventListener('resize', layout);
+  layout();
 })();
 </script>
-
 </body>
 </html>
