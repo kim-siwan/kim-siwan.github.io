@@ -7,12 +7,14 @@
 <meta name="description" content="Siwan Kim — PhD student in Data Science at the University of Virginia, researching human-centered AI.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<!-- Inter as a variable font (weight 100–900, optical size 14–32) so weight can animate -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
 <style>
 /* ==========================================================
    TOKENS — change colors / sizes here
    ========================================================== */
 :root {
+  color-scheme: light;
   --bg: #E4E3DF;
   --ink: #111111;
   --ink-2: #2B2A27;
@@ -20,20 +22,16 @@
   --link: #4A4843;
   --rule: #C4C1BA;
   --rule-strong: #111111;
-  --placeholder: #8A877F;
+  --accent: #FF4F00;        /* the one accent: only on things that react */
   --grain: 0.18;
 
-  --ar-bg: var(--bg);
-  --ar-ink: var(--ink);
-  --ar-muted: var(--muted);
-  --ar-rule: var(--rule);
   --ar-line: #A9A69F;
   --ar-tile: #D3D1CB;
   --ar-wheel: #D8D6D0;
-  --ar-grain: var(--grain);
 
   --cover: 240px;           /* Cover Flow cover size */
   --max: 1280px;
+  --gutter: 48px;
 }
 
 * { box-sizing: border-box; }
@@ -43,13 +41,16 @@ body {
   background: var(--bg);
   color: var(--ink);
   font-family: Inter, system-ui, -apple-system, sans-serif;
+  font-optical-sizing: auto;
   -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
 }
-a { color: var(--link); }
-a:hover { color: var(--ink); }
+::selection { background: var(--accent); color: #fff; }
+a { color: var(--link); text-underline-offset: 4px; text-decoration-thickness: 1px; transition: color .2s, text-decoration-color .2s; }
+a:hover { color: var(--ink); text-decoration-color: var(--accent); }
 img { display: block; max-width: 100%; }
 button { font: inherit; color: inherit; }
-:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
 /* Grain overlay (one SVG noise tile, reused) */
 .grain { position: relative; isolation: isolate; }
@@ -63,54 +64,52 @@ button { font: inherit; color: inherit; }
   mix-blend-mode: multiply;
 }
 
-/* Placeholder boxes (delete the class once a real image is in) */
-.ph {
-  border: 1px dashed #6E6B64;
-  display: flex; align-items: center; justify-content: center;
-  font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase;
-  color: var(--muted); text-align: center; padding: 8px;
-}
-.todo { color: var(--placeholder); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.wrap { max-width: var(--max); margin: 0 auto; padding: 0 var(--gutter); }
 
 /* ==========================================================
-   MAIN — sidebar + content
+   TOP BAR
    ========================================================== */
-.page {
-  max-width: var(--max);
-  margin: 0 auto;
-  padding: 96px 48px 88px;
-  display: flex; flex-wrap: wrap; align-items: flex-start;
-  gap: 56px 80px;
+.top {
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 12px 32px;
+  padding-top: 32px;
 }
+.top h1 { margin: 0; font-size: 18px; font-weight: 650; letter-spacing: -0.01em; }
+.top nav { display: flex; gap: 28px; font-size: 15px; }
+.top nav a { color: var(--ink); text-decoration: none; }
+.top nav a:hover { color: var(--accent); }
 
-.sidebar {
-  flex: 1 1 240px; max-width: 320px; min-width: 0;
-  display: flex; flex-direction: column; gap: 28px;
-  position: sticky; top: 48px;
+/* ==========================================================
+   HERO — the statement is the whole first screen
+   ========================================================== */
+.hero { padding: clamp(72px, 14vh, 160px) 0 clamp(72px, 12vh, 140px); }
+.hello { margin: 0 0 28px; font-size: 17px; color: var(--muted); }
+
+.statement {
+  margin: 0;
+  font-size: clamp(40px, 6.6vw, 104px);
+  line-height: 1.0;
+  letter-spacing: -0.045em;
+  font-weight: 600;
+  cursor: default;
 }
-.sidebar .photo { width: 100%; height: auto; }
-.sidebar h1 { margin: 0; font-size: 24px; font-weight: 600; letter-spacing: -0.015em; }
-.sidebar .affil { margin: 6px 0 0; font-size: 15px; line-height: 1.5; color: var(--link); }
-.sidebar .links { display: flex; flex-direction: column; gap: 10px; font-size: 16px; }
-.sidebar .links a { color: var(--ink); text-underline-offset: 4px; }
-.sidebar .toc {
-  display: flex; flex-direction: column; gap: 8px;
-  padding-top: 20px; border-top: 1px solid #A9A69F; font-size: 14px;
+.statement .w { display: inline-block; white-space: nowrap; }       /* one word; width is locked by script */
+.statement .ch { transition: font-weight .35s cubic-bezier(.2,.7,.2,1), letter-spacing .35s cubic-bezier(.2,.7,.2,1), color .3s ease; }
+
+/* ==========================================================
+   ABOUT — photo + credentials
+   ========================================================== */
+.about {
+  display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+  gap: 32px 64px; align-items: end;
+  padding-bottom: 128px;
 }
-.sidebar .toc a { text-decoration: none; }
+.about .photo { width: 100%; max-width: 280px; height: auto; }
+.creds { margin: 0; max-width: 46ch; font-size: 20px; line-height: 1.55; color: var(--ink-2); }
 
-main { flex: 999 1 620px; min-width: 0; display: flex; flex-direction: column; gap: 96px; }
-
-/* Intro */
-.intro { display: flex; flex-direction: column; gap: 28px; }
-.intro .hello { margin: 0; font-size: 17px; color: var(--link); }
-.intro .statement {
-  margin: 0; max-width: 30ch;
-  font-size: clamp(26px, 3vw, 36px); line-height: 1.28; letter-spacing: -0.022em;
-}
-.intro .creds { margin: 0; max-width: 58ch; font-size: 17px; line-height: 1.6; color: var(--ink-2); }
-
-/* Section label with count */
+/* ==========================================================
+   SECTION LABEL with count
+   ========================================================== */
 .label {
   display: flex; align-items: baseline; justify-content: space-between; gap: 16px;
   padding-bottom: 12px; border-bottom: 1px solid var(--rule-strong);
@@ -123,49 +122,33 @@ main { flex: 999 1 620px; min-width: 0; display: flex; flex-direction: column; g
   font-size: 13px; font-weight: 500; color: var(--link);
   text-decoration: underline; text-underline-offset: 4px;
 }
-.more-btn:hover { color: var(--ink); }
-
-/* Updates */
-.updates ul { list-style: none; margin: 0; padding: 0; }
-.updates li {
-  display: flex; flex-wrap: wrap; gap: 4px 32px;
-  padding: 16px 0; border-bottom: 1px solid var(--rule);
-  font-size: 17px; line-height: 1.5;
-}
-.updates time { flex: 0 0 88px; color: var(--muted); font-variant-numeric: tabular-nums; }
-.updates li > span { flex: 1 1 320px; min-width: 0; }
-.updates li a { white-space: nowrap; text-decoration: none; padding: 0 2px; }
-.updates cite { font-style: italic; }
-.updates .emoji { margin-right: 2px; }
-.updates li.is-hidden { display: none; }
-.text-btn {
-  align-self: flex-start; min-height: 44px; margin-top: 4px; padding: 0;
-  border: 0; background: transparent; cursor: pointer;
-  font-size: 14px; font-weight: 500; color: var(--link);
-  text-decoration: underline; text-underline-offset: 4px;
-}
-.updates { display: flex; flex-direction: column; }
-
-.foot { margin: 0; font-size: 13px; color: var(--muted); }
-.journey-foot { align-self: center; }
+.more-btn:hover { color: var(--accent); }
 
 /* ==========================================================
-   ARCHIVE — Cover Flow
+   UPDATES
    ========================================================== */
-.archive { color: var(--ar-ink); overflow: hidden; }
-.archive a { color: var(--ar-ink); }
-.archive .ph { border-color: var(--ar-line); color: var(--ar-muted); }
-.archive-inner {
-  padding: 0;
-  display: flex; flex-direction: column; gap: 32px;
+.updates { padding-bottom: 144px; }
+.updates ul { list-style: none; margin: 0; padding: 0; }
+.updates li {
+  display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 4px 32px;
+  padding: 20px 0; border-bottom: 1px solid var(--rule);
+  font-size: 19px; line-height: 1.5;
 }
-.archive-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 32px; }
-.archive-head h2 { margin: 0; font-size: 14px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; }
-.archive-head p { margin: 0; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ar-muted); }
+.updates time { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.updates li > span { transition: transform .35s cubic-bezier(.2,.7,.2,1); }
+.updates li:hover > span { transform: translateX(8px); }
+.updates li a { white-space: nowrap; text-decoration: none; padding: 0 2px; }
+.updates li a:hover { color: var(--accent); }
+.updates cite { font-style: italic; }
+.updates .emoji { display: inline-block; margin-right: 4px; transition: opacity .2s ease, transform .3s ease; }
+.updates li.is-hidden { display: none; }
 
-.archive-grid { display: flex; flex-wrap: wrap; gap: 40px 56px; align-items: flex-start; }
-.player { flex: 1 1 100%; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 28px; }
 
+/* ==========================================================
+   JOURNEY — Cover Flow + click wheel
+   ========================================================== */
+.journey { padding-bottom: 120px; }
+.player { display: flex; flex-direction: column; align-items: center; gap: 28px; padding-top: 24px; }
 .stage {
   position: relative; width: 100%;
   height: calc(var(--cover) + 72px);
@@ -182,151 +165,155 @@ main { flex: 999 1 620px; min-width: 0; display: flex; flex-direction: column; g
   -webkit-box-reflect: below 2px linear-gradient(transparent 62%, rgba(255,255,255,0.18));
 }
 .cover img { width: 100%; height: 100%; object-fit: cover; }
-.cover .ph { position: absolute; inset: 0; border: 0; }
-.cover.bonus { background: transparent; border: 1px dashed var(--ar-line); }
+.cover .ph {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted);
+}
 
-.now { text-align: center; display: flex; flex-direction: column; gap: 10px; max-width: 560px; min-height: 150px; }
-.now .kicker { margin: 0; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ar-muted); font-variant-numeric: tabular-nums; }
-.now h3 { margin: 0; font-size: 30px; font-weight: 500; letter-spacing: -0.02em; }
-.now .story { margin: 0; font-size: 16px; line-height: 1.6; color: var(--ar-muted); }
+.now { text-align: center; display: flex; flex-direction: column; gap: 10px; max-width: 560px; min-height: 160px; }
+.now .kicker { margin: 0; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.now h3 { margin: 0; font-size: clamp(30px, 3.4vw, 44px); font-weight: 650; letter-spacing: -0.035em; line-height: 1.05; }
+.now .story { margin: 0; font-size: 16px; line-height: 1.6; color: var(--muted); }
 
-.wheel-wrap { display: flex; flex-direction: column; align-items: center; gap: 24px; }
+.wheel-wrap { display: flex; flex-direction: column; align-items: center; gap: 16px; }
 .wheel {
-  position: relative; width: 136px; height: 136px; border-radius: 50%;
+  position: relative; width: 148px; height: 148px; border-radius: 50%;
   border: 1px solid var(--ar-line); background: var(--ar-wheel);
   cursor: grab; touch-action: none; user-select: none;
 }
 .wheel.is-dragging { cursor: grabbing; }
+.wheel .notch {                    /* a dot on the ring that turns with your finger */
+  position: absolute; inset: 0; pointer-events: none;
+}
+.wheel .notch::before {
+  content: ""; position: absolute; left: 50%; top: 9px;
+  width: 6px; height: 6px; margin-left: -3px; border-radius: 50%;
+  background: var(--accent);
+}
 .wheel button {
   position: absolute; top: 50%; margin-top: -22px;
   width: 44px; height: 44px; border: 0; background: transparent; cursor: pointer;
   display: flex; align-items: center; justify-content: center;
 }
+.wheel button:hover { color: var(--accent); }
 .wheel .prev { left: 6px; }
 .wheel .next { right: 6px; }
 .wheel .hub {
   position: absolute; left: 50%; top: 50%;
-  width: 48px; height: 48px; margin: -24px 0 0 -24px; border-radius: 50%;
-  background: var(--ar-bg); border: 1px solid var(--ar-rule);
+  width: 52px; height: 52px; margin: -26px 0 0 -26px; border-radius: 50%;
+  background: var(--bg); border: 1px solid var(--rule);
   display: flex; align-items: center; justify-content: center;
-  font-size: 14px; letter-spacing: 0.04em; font-variant-numeric: tabular-nums;
+  font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums;
 }
-.wheel-hint { margin: 0; font-size: 13px; color: var(--ar-muted); }
+.wheel-hint { margin: 0; font-size: 13px; color: var(--muted); display: flex; gap: 6px; align-items: center; }
+.sound {
+  min-height: 44px; padding: 0 4px; border: 0; background: transparent; cursor: pointer;
+  font-size: 13px; color: var(--link); text-decoration: underline; text-underline-offset: 4px;
+}
+.sound[aria-pressed="true"] { color: var(--accent); }
 
+.foot { padding: 0 0 48px; font-size: 13px; color: var(--muted); }
 
 /* ==========================================================
    RESPONSIVE + MOTION
    ========================================================== */
-/* When the sidebar wraps above the content (narrower than ~1100px), stop it from sticking over the text */
-@media (max-width: 1100px) {
-  .sidebar { position: static; max-width: none; }
-  .sidebar .photo { max-width: 280px; }
+@media (max-width: 900px) {
+  .about { grid-template-columns: minmax(0, 1fr); }
+  .about .photo { max-width: 220px; }
 }
 @media (max-width: 720px) {
-  :root { --cover: 200px; }
-  .page { padding: 48px 16px 56px; gap: 40px; }
-  .sidebar { position: static; max-width: none; }
-  .sidebar .photo { max-width: 280px; }
-  main { gap: 88px; }
-  .item .thumb { width: 100%; }
-  .archive-inner { padding: 0; }
+  :root { --cover: 200px; --gutter: 16px; }
+  .creds { font-size: 18px; }
+  .updates li { grid-template-columns: minmax(0, 1fr); font-size: 17px; }
+  .updates li:hover > span { transform: none; }
+  .about, .updates { padding-bottom: 96px; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .cover { transition: none; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 </style>
 </head>
 <body>
 
-<!-- ========================================================
-     MAIN PAGE
-     ======================================================== -->
 <div class="grain">
-  <div class="page">
+  <div class="wrap">
 
-    <!-- Sidebar -->
-    <aside class="sidebar">
-      <img class="photo" src="images/profile.jpg" alt="Portrait of Siwan Kim">
-
+    <header class="top">
       <h1>Siwan Kim</h1>
-
-      <nav class="links" aria-label="Links">
-        <a href="https://www.linkedin.com/in/kimux0103">LinkedIn</a>
-        <a href="files/CV_SiwanKim_2026.pdf">CV</a>
+      <nav aria-label="Links">
+        <a href="https://www.linkedin.com/in/kimux0103">LinkedIn ↗</a>
+        <a href="files/CV_SiwanKim_2026.pdf">CV ↓</a>
       </nav>
-    </aside>
+    </header>
 
-    <main>
+    <!-- Hero. The statement's letters get heavier near the cursor. -->
+    <section class="hero" id="intro">
+      <p class="hello">Hi, this is Siwan.</p>
+      <p class="statement" data-statement><span data-typed>Now, I study how AI is reshaping knowledge work, with a focus on workforce upskilling and the future of human expertise.</span></p>
+    </section>
 
-      <!-- Intro -->
-      <section class="intro" id="intro">
-        <p class="hello">Hi, this is Siwan.</p>
-        <p class="creds">I’m a second-year PhD student in the <a href="https://datascience.virginia.edu/">School of Data Science</a> at the University of Virginia, advised by <a href="https://nuryildirim.github.io/">Dr. Nur Yildirim</a> in the <a href="https://humanaidesign.org/">Human+AI Design Lab</a>. Before my PhD, I worked as a UX designer in the IT industry, improving complex IT systems for employees in finance, HR and manufacturing.</p>
-        <p class="statement">Now, I study how AI is reshaping knowledge work, with a focus on workforce upskilling and the future of human expertise.</p>
-      </section>
+    <section class="about" aria-label="About">
+      <img class="photo" src="images/profile.jpg" alt="Portrait of Siwan Kim">
+      <p class="creds">I’m a second-year PhD student in the <a href="https://datascience.virginia.edu/">School of Data Science</a> at the University of Virginia, advised by <a href="https://nuryildirim.github.io/">Dr. Nur Yildirim</a> in the <a href="https://humanaidesign.org/">Human+AI Design Lab</a>. Before my PhD, I worked as a UX designer in the IT industry, improving complex IT systems for employees in finance, HR and manufacturing.</p>
+    </section>
 
-      <!-- Updates: newest first. The first 3 show; the rest fold behind the button. -->
-      <section class="updates" id="updates" data-show="3">
-        <div class="label">
-          <span class="label-title"><h2>Updates</h2><span class="count" data-count></span></span>
-          <button type="button" class="more-btn" aria-expanded="false" aria-controls="updates-list" hidden>Show all</button>
+    <!-- Updates: newest first. The first 3 show; the rest fold behind the button. -->
+    <section class="updates" id="updates" data-show="3">
+      <div class="label">
+        <span class="label-title"><h2>Updates</h2><span class="count" data-count></span></span>
+        <button type="button" class="more-btn" aria-expanded="false" aria-controls="updates-list" hidden>Show all</button>
+      </div>
+      <ul id="updates-list">
+        <li><time>Nov 2026</time><span><span class="emoji" aria-hidden="true">👩🏻‍💻</span> Co-designed and co-facilitated six-week professional learning for UVA Staff. <a href="https://scps.connectcatalog.its.virginia.edu/courses/leading-with-ai" aria-label="Leading with AI course page">↗</a></span></li>
+        <li><time>Oct 2026</time><span><span class="emoji" aria-hidden="true">📺</span> Talked about Human-centered AI at work on CBS19’s “Inside the Numbers.” <a href="https://datascience.virginia.edu/news/siwan-kim-discusses-human-centered-ai-work-cbs19-inside-numbers" aria-label="Watch the CBS19 interview">↗</a></span></li>
+        <li><time>Apr 2026</time><span><span class="emoji" aria-hidden="true">✈️</span> Attending CHI ’26 as a student volunteer and presenting a position paper at the Workshop on Data Literacy. <a href="https://drive.google.com/file/d/1uQMGc6J9dm9ixExLHSIghylStypjgow4/view?usp=sharing" aria-label="Read the position paper (PDF)">↗</a></span></li>
+        <li><time>Feb 2026</time><span><span class="emoji" aria-hidden="true">🏁</span> Served as a judge at Hack to the Beat 2026, hosted at UVA.</span></li>
+        <li><time>Feb 2026</time><span><span class="emoji" aria-hidden="true">🎙</span> Delivered a talk on human-centered design and an introduction to Figma.</span></li>
+        <li><time>Jan 2026</time><span><span class="emoji" aria-hidden="true">🌱</span> Co-founded Human × Design × Data, the first design-focused community within the School of Data Science.</span></li>
+        <li><time>Aug 2025</time><span><span class="emoji" aria-hidden="true">🎓</span> Started my PhD at the University of Virginia, School of Data Science.</span></li>
+        <li><time>Jan 2025</time><span><span class="emoji" aria-hidden="true">📖</span> Published <cite>Get Started with Figma</cite>. <a href="https://m.infopub.co.kr/product/detail.html?product_no=707&amp;cate_no=1&amp;display_group=6" aria-label="Get Started with Figma, publisher page">↗</a></span></li>
+      </ul>
+    </section>
+
+    <!-- Journey: tracks are edited in the TRACKS list in the script below -->
+    <section class="journey" id="journey">
+      <div class="label">
+        <span class="label-title"><h2>Journey</h2><span class="count" data-journey-count></span></span>
+      </div>
+      <div class="player">
+        <div class="stage" data-stage></div>
+        <div class="now" aria-live="polite">
+          <p class="kicker" data-now-kicker></p>
+          <h3 data-now-title></h3>
+          <p class="story" data-now-story></p>
         </div>
-        <ul id="updates-list">
-          <li><time>Nov 2026</time><span><span class="emoji" aria-hidden="true">👩🏻‍💻</span> Co-designed and co-facilitated six-week professional learning for UVA Staff. <a href="https://scps.connectcatalog.its.virginia.edu/courses/leading-with-ai" aria-label="Leading with AI course page">↗</a></span></li>
-          <li><time>Oct 2026</time><span><span class="emoji" aria-hidden="true">📺</span> Talked about Human-centered AI at work on CBS19’s “Inside the Numbers.” <a href="https://datascience.virginia.edu/news/siwan-kim-discusses-human-centered-ai-work-cbs19-inside-numbers" aria-label="Watch the CBS19 interview">↗</a></span></li>
-          <li><time>Apr 2026</time><span><span class="emoji" aria-hidden="true">✈️</span> Attending CHI ’26 as a student volunteer and presenting a position paper at the Workshop on Data Literacy. <a href="https://drive.google.com/file/d/1uQMGc6J9dm9ixExLHSIghylStypjgow4/view?usp=sharing" aria-label="Read the position paper (PDF)">↗</a></span></li>
-          <li><time>Feb 2026</time><span><span class="emoji" aria-hidden="true">🏁</span> Served as a judge at Hack to the Beat 2026, hosted at UVA.</span></li>
-          <li><time>Feb 2026</time><span><span class="emoji" aria-hidden="true">🎙</span> Delivered a talk on human-centered design and an introduction to Figma.</span></li>
-          <li><time>Jan 2026</time><span><span class="emoji" aria-hidden="true">🌱</span> Co-founded Human × Design × Data, the first design-focused community within the School of Data Science.</span></li>
-          <li><time>Aug 2025</time><span><span class="emoji" aria-hidden="true">🎓</span> Started my PhD at the University of Virginia, School of Data Science.</span></li>
-          <li><time>Jan 2025</time><span><span class="emoji" aria-hidden="true">📖</span> Published <cite>Get Started with Figma</cite>. <a href="https://m.infopub.co.kr/product/detail.html?product_no=707&amp;cate_no=1&amp;display_group=6" aria-label="Get Started with Figma, publisher page">↗</a></span></li>
-        </ul>
-      </section>
-      <section class="archive" id="archive" aria-label="Journey">
-        <div class="archive-inner">
-      
-          <div class="archive-grid">
-            <div class="player">
-              <div class="stage" data-stage></div>
-      
-              <div class="now" aria-live="polite">
-                <p class="kicker" data-now-kicker></p>
-                <h3 data-now-title></h3>
-                <p class="story" data-now-story></p>
-              </div>
-      
-              <div class="wheel-wrap">
-                <div class="wheel" data-wheel>
-                  <button type="button" class="prev" aria-label="Previous track" data-prev>
-                    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
-                  </button>
-                  <button type="button" class="next" aria-label="Next track" data-next>
-                    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
-                  </button>
-                  <div class="hub" aria-hidden="true" data-hub></div>
-                </div>
-                <p class="wheel-hint">drag around the wheel</p>
-              </div>
-            </div>
-      
+        <div class="wheel-wrap">
+          <div class="wheel" data-wheel>
+            <span class="notch" data-notch aria-hidden="true"></span>
+            <button type="button" class="prev" aria-label="Previous track" data-prev>
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+            </button>
+            <button type="button" class="next" aria-label="Next track" data-next>
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+            </button>
+            <div class="hub" aria-hidden="true" data-hub></div>
           </div>
+          <p class="wheel-hint">Spin the wheel ·
+            <button type="button" class="sound" aria-pressed="false" data-sound>Click sound off</button>
+          </p>
         </div>
-      </section>
-    </main>
+      </div>
+    </section>
+
+    <footer class="foot">© 2026 Siwan Kim</footer>
   </div>
-
 </div>
-
-<!-- ========================================================
-     ARCHIVE — tracks are edited in the TRACKS list in the script below
-     ======================================================== -->
-
 
 <script>
 /* ==========================================================
    JOURNEY — edit here. One entry per chapter.
-   img:    path to a square photo (e.g. "images/archive-01.jpg"); leave empty for a placeholder
+   img: path to a square photo; leave empty for a placeholder
    ========================================================== */
 const TRACKS = [
   { year: '2014–2015', title: 'Art Theory', img: 'images/journey-01.jpg', alt: 'Student art exhibition with sculptures hanging from the ceiling and works laid out on long tables',
@@ -343,9 +330,14 @@ const TRACKS = [
     story: 'I started a new journey to grow from a UX designer solving assigned problems into a researcher defining impactful ones. I explore human–AI interaction in diverse work settings, and ran my first study on AI upskilling practices.' }
 ];
 
-/* ---------- Section counts ---------- */
+{
 const pad = (n) => String(n).padStart(2, '0');
+const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const FINE = matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+/* ---------- Section counts ---------- */
 document.querySelector('#updates [data-count]').textContent = document.querySelectorAll('#updates li').length;
+document.querySelector('[data-journey-count]').textContent = pad(TRACKS.length);
 
 /* ---------- Updates: show N, fold the rest ---------- */
 (function () {
@@ -366,51 +358,137 @@ document.querySelector('#updates [data-count]').textContent = document.querySele
   render();
 })();
 
-/* ---------- Archive: Cover Flow ---------- */
+/* ---------- Hero: weight that follows the cursor ---------- */
 (function () {
-  const root = document.getElementById('archive');
+  const st = document.querySelector('[data-statement]');
+  const typed = st.querySelector('[data-typed]');
+  const BASE = 600, MAX = 840, R = 190;   /* resting weight, weight under the cursor, reach in px */
+
+  /* Split text into word boxes of letter spans */
+  const chars = [], words = [];
+  const split = (el) => {
+    const text = el.textContent;
+    el.textContent = '';
+    text.split(/(\s+)/).forEach((part) => {
+      if (!part) return;
+      if (/^\s+$/.test(part)) { el.appendChild(document.createTextNode(' ')); return; }
+      const w = document.createElement('span');
+      w.className = 'w';
+      [...part].forEach((c) => {
+        const s = document.createElement('span');
+        s.className = 'ch'; s.textContent = c;
+        w.appendChild(s); chars.push(s);
+      });
+      el.appendChild(w); words.push(w);
+    });
+  };
+  split(typed);
+  [...st.children].forEach((c) => c.setAttribute('aria-hidden', 'true'));
+  const sr = document.createElement('span');                 /* screen readers get the plain sentence */
+  sr.className = 'sr'; sr.textContent = typed.textContent;
+  st.appendChild(sr);
+
+
+  /* Lock each word's width at the resting weight, so heavier letters never reflow the lines */
+  /* and measure how much each letter widens when heavy, so letter-spacing can pull it back in */
+  const lock = () => {
+    chars.forEach((c) => { c.style.fontWeight = ''; c.style.letterSpacing = ''; c._w = BASE; });
+    words.forEach((w) => { w.style.width = ''; });
+    const base = words.map((w) => w.getBoundingClientRect().width);
+    chars.forEach((c) => { c.style.transition = 'none'; c.style.fontWeight = MAX; });
+    const heavy = words.map((w) => w.getBoundingClientRect().width);
+    chars.forEach((c) => { c.style.fontWeight = ''; });
+    words.forEach((w, i) => {
+      w.style.width = base[i] + 'px';
+      const cs = w.querySelectorAll('.ch');
+      const extra = (heavy[i] - base[i]) / cs.length;
+      cs.forEach((c) => { c._x = extra; });
+    });
+    requestAnimationFrame(() => chars.forEach((c) => { c.style.transition = ''; }));
+  };
+
+  if (!FINE || REDUCE) return;
+  let mx = -1e5, my = -1e5, raf = 0;
+  const frame = () => {
+    raf = 0;
+    const rects = chars.map((c) => c.getBoundingClientRect());   /* read all, then write all */
+    rects.forEach((r, i) => {
+      const d = Math.hypot(r.left + r.width / 2 - mx, r.top + r.height / 2 - my);
+      const t = Math.max(0, 1 - d / R);
+      const w = Math.round(BASE + (MAX - BASE) * t * t);
+      const c = chars[i];
+      if (c._w !== w) {
+        c._w = w;
+        c.style.fontWeight = w;
+        c.style.letterSpacing = `calc(-0.045em - ${((c._x || 0) * (w - BASE) / (MAX - BASE)).toFixed(2)}px)`;
+      }
+    });
+  };
+  const ask = () => { if (!raf) raf = requestAnimationFrame(frame); };
+  st.addEventListener('pointermove', (e) => { mx = e.clientX; my = e.clientY; ask(); });
+  st.addEventListener('pointerleave', () => { mx = my = -1e5; ask(); });
+  document.fonts.ready.then(lock);
+  let rt;
+  window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(lock, 120); });
+})();
+
+/* ---------- Journey: Cover Flow + click wheel ---------- */
+(function () {
+  const root = document.getElementById('journey');
   const stage = root.querySelector('[data-stage]');
   const hub = root.querySelector('[data-hub]');
   const wheel = root.querySelector('[data-wheel]');
+  const notch = root.querySelector('[data-notch]');
+  const soundBtn = root.querySelector('[data-sound]');
   const n = TRACKS.length;
-  /* Opens on the most recent track that has a photo; set START to a number to override. */
-  const START = null;
+  const STEP = 32;                 /* degrees of wheel per track */
+  const START = null;              /* set a number to open on a given track */
   const lastWithImg = TRACKS.map((t, i) => (t.img ? i : -1)).filter((i) => i >= 0).pop();
   let sel = START ?? (lastWithImg ?? 0);
+  let rot = 0;                     /* how far the notch has turned */
 
-  const label = (t, i) => (t.bonus ? 'Bonus track' : 'Track ' + pad(i + 1));
+  /* Click sound: a tiny tick made in the browser, off until the visitor turns it on */
+  let ac = null, sound = false;
+  soundBtn.addEventListener('click', () => {
+    sound = !sound;
+    soundBtn.setAttribute('aria-pressed', String(sound));
+    soundBtn.textContent = sound ? 'Click sound on' : 'Click sound off';
+    if (sound && !ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { ac = null; } }
+    if (sound) tick();
+  });
+  function tick() {
+    if (!sound || !ac) return;
+    try {
+      const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'square'; o.frequency.value = 1900;
+      g.gain.setValueAtTime(0.035, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.022);
+      o.connect(g); g.connect(ac.destination);
+      o.start(t); o.stop(t + 0.03);
+    } catch (e) { /* no audio, no problem */ }
+  }
 
-  const media = (t, cls) => {
-    if (t.img) {
-      const img = document.createElement('img');
-      img.src = t.img; img.alt = t.alt || ''; img.loading = 'lazy';
-      img.onerror = () => img.replaceWith(placeholder(t));
-      return img;
-    }
-    return placeholder(t);
+  const label = (t, i) => 'Track ' + pad(i + 1);
+  const placeholder = () => { const s = document.createElement('span'); s.className = 'ph'; s.textContent = 'Photo'; return s; };
+  const media = (t) => {
+    if (!t.img) return placeholder();
+    const img = document.createElement('img');
+    img.src = t.img; img.alt = t.alt || ''; img.loading = 'lazy';
+    img.onerror = () => img.replaceWith(placeholder());
+    return img;
   };
-  const placeholder = (t) => {
-    const s = document.createElement('span');
-    s.className = 'ph';
-    s.textContent = t.bonus ? 'Coming soon' : 'Photo';
-    return s;
-  };
-
   const covers = TRACKS.map((t, i) => {
     const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'cover' + (t.bonus ? ' bonus' : '');
+    b.type = 'button'; b.className = 'cover';
     b.setAttribute('aria-label', `${label(t, i)}: ${t.title}`);
-    if (!t.bonus) b.appendChild(media(t));
-    else b.appendChild(placeholder(t));
+    b.appendChild(media(t));
     b.addEventListener('click', () => go(i));
     stage.appendChild(b);
     return b;
   });
 
-
   function layout() {
-    const size = parseFloat(getComputedStyle(root).getPropertyValue('--cover')) || 300;
+    const size = parseFloat(getComputedStyle(root).getPropertyValue('--cover')) || 240;
     covers.forEach((c, i) => {
       const d = i - sel, a = Math.abs(d), s = Math.sign(d);
       const tx = d === 0 ? 0 : s * (size * 0.62 + (a - 1) * size * 0.26);
@@ -427,23 +505,28 @@ document.querySelector('#updates [data-count]').textContent = document.querySele
     root.querySelector('[data-now-kicker]').textContent = t.year;
     root.querySelector('[data-now-title]').textContent = t.title;
     root.querySelector('[data-now-story]').textContent = t.story;
-    hub.textContent = t.bonus ? '+' : pad(sel + 1);
+    hub.textContent = pad(sel + 1);
   }
 
+  /* Returns false at either end, so momentum knows to stop */
   function go(i) {
     const next = Math.max(0, Math.min(n - 1, i));
-    if (next === sel) return;
+    if (next === sel) return false;
     sel = next;
     layout();
+    tick();
+    if (navigator.vibrate) { try { navigator.vibrate(6); } catch (e) {} }
+    if (!REDUCE && hub.animate) hub.animate([{ color: 'var(--accent)', transform: 'scale(1.12)' }, { color: 'var(--ink)', transform: 'scale(1)' }], { duration: 380, easing: 'ease-out' });
+    return true;
   }
+  const turn = (deg) => { rot += deg; notch.style.transform = `rotate(${rot}deg)`; };
+  const stepBy = (dir) => { if (go(sel + dir)) turn(dir * STEP); };
 
-  root.querySelector('[data-prev]').addEventListener('click', () => go(sel - 1));
-  root.querySelector('[data-next]').addEventListener('click', () => go(sel + 1));
-
-  /* Arrow keys while focus is inside the archive */
+  root.querySelector('[data-prev]').addEventListener('click', () => stepBy(-1));
+  root.querySelector('[data-next]').addEventListener('click', () => stepBy(1));
   root.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowRight') { e.preventDefault(); go(sel + 1); }
-    if (e.key === 'ArrowLeft')  { e.preventDefault(); go(sel - 1); }
+    if (e.key === 'ArrowRight') { e.preventDefault(); stepBy(1); }
+    if (e.key === 'ArrowLeft')  { e.preventDefault(); stepBy(-1); }
   });
 
   /* Horizontal trackpad swipe over the covers */
@@ -454,10 +537,10 @@ document.querySelector('#updates [data-count]').textContent = document.querySele
     const now = Date.now();
     if (now - lastWheel < 220) return;
     lastWheel = now;
-    go(sel + (e.deltaX > 0 ? 1 : -1));
+    stepBy(e.deltaX > 0 ? 1 : -1);
   }, { passive: false });
 
-  /* Drag or swipe the covers sideways (mouse, pen or finger) */
+  /* Drag or swipe the covers sideways */
   let sx = null, dragged = false;
   stage.style.cursor = 'grab';
   stage.addEventListener('pointerdown', (e) => {
@@ -468,7 +551,7 @@ document.querySelector('#updates [data-count]').textContent = document.querySele
     if (sx === null) return;
     const dx = e.clientX - sx;
     if (Math.abs(dx) > 70) {
-      go(sel + (dx < 0 ? 1 : -1));
+      stepBy(dx < 0 ? 1 : -1);
       sx = e.clientX; dragged = true;
       stage.style.cursor = 'grabbing';
     }
@@ -477,41 +560,61 @@ document.querySelector('#updates [data-count]').textContent = document.querySele
   stage.addEventListener('pointerup', endDrag);
   stage.addEventListener('pointercancel', endDrag);
   stage.addEventListener('pointerleave', endDrag);
-  /* A drag should not also count as a click on a cover */
   stage.addEventListener('click', (e) => { if (dragged) { e.stopPropagation(); e.preventDefault(); dragged = false; } }, true);
   stage.addEventListener('dragstart', (e) => e.preventDefault());
 
-  /* Click wheel: drag around the ring, ~1 track per 32° */
-  let drag = false, cx = 0, cy = 0, ang = 0, acc = 0;
+  /* Click wheel: drag around the ring; let go fast and it keeps spinning a little */
+  let drag = false, cx = 0, cy = 0, ang = 0, acc = 0, vel = 0, lastT = 0, spin = 0;
   const angle = (e) => Math.atan2(e.clientY - cy, e.clientX - cx) * 180 / Math.PI;
+  const feed = (d) => {             /* add degrees; step a track every STEP degrees */
+    acc += d; turn(d);
+    while (Math.abs(acc) >= STEP) {
+      const dir = acc > 0 ? 1 : -1;
+      acc -= dir * STEP;
+      if (!go(sel + dir)) { acc = 0; return false; }
+    }
+    return true;
+  };
   wheel.addEventListener('pointerdown', (e) => {
     if (e.target.closest('button')) return;
+    cancelAnimationFrame(spin);
     const r = wheel.getBoundingClientRect();
     cx = r.left + r.width / 2; cy = r.top + r.height / 2;
-    ang = angle(e); acc = 0; drag = true;
+    ang = angle(e); acc = 0; vel = 0; lastT = performance.now(); drag = true;
     wheel.classList.add('is-dragging');
     wheel.setPointerCapture(e.pointerId);
   });
   wheel.addEventListener('pointermove', (e) => {
     if (!drag) return;
-    const a = angle(e);
+    const a = angle(e), now = performance.now();
     let d = a - ang;
     if (d > 180) d -= 360;
     if (d < -180) d += 360;
-    ang = a; acc += d;
-    while (Math.abs(acc) >= 32) {
-      const dir = acc > 0 ? 1 : -1;
-      acc -= dir * 32;
-      go(sel + dir);
-    }
+    ang = a;
+    const dt = Math.max(1, now - lastT); lastT = now;
+    vel = vel * 0.6 + (d / dt) * 0.4;   /* degrees per ms, smoothed */
+    feed(d);
   });
-  const stop = () => { drag = false; wheel.classList.remove('is-dragging'); };
-  wheel.addEventListener('pointerup', stop);
-  wheel.addEventListener('pointercancel', stop);
+  const release = () => {
+    if (!drag) return;
+    drag = false; wheel.classList.remove('is-dragging');
+    if (REDUCE || performance.now() - lastT > 80 || Math.abs(vel) < 0.15) return;
+    let prev = performance.now();
+    const coast = (now) => {
+      const dt = now - prev; prev = now;
+      if (!feed(vel * dt)) return;
+      vel *= Math.pow(0.93, dt / 16);
+      if (Math.abs(vel) > 0.03) spin = requestAnimationFrame(coast);
+    };
+    spin = requestAnimationFrame(coast);
+  };
+  wheel.addEventListener('pointerup', release);
+  wheel.addEventListener('pointercancel', release);
 
   window.addEventListener('resize', layout);
   layout();
 })();
+}
 </script>
 </body>
 </html>

@@ -18,8 +18,8 @@ files/         CV (PDF)
 
 All edits happen in `index.html`.
 
-- **Updates:** add an `<li>` to the top of the Updates list. The newest three show by default; the rest fold behind "Show all".
+- **Updates:** add an `<li>` to the top of the Updates list. The newest three show by default (set by `data-show` on the section); the rest fold behind "Show all".
 - **Journey:** edit the `TRACKS` list near the bottom of the file (year, title, image, alt text, description). Covers are square images in `images/`.
-- **CV:** upload the new PDF to `files/` and update the CV link in the sidebar.
+- **CV:** upload the new PDF to `files/` and update the CV link in the top bar.
 
 To preview locally, open `index.html` in a browser.
