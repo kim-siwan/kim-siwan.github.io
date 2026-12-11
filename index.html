@@ -22,7 +22,7 @@
   --link: #4A4843;
   --rule: #C4C1BA;
   --rule-strong: #111111;
-  --accent: #B3243F;        /* the one accent, taken from the red bag in the cut-out: only on things that react */
+  --accent: #FF4F00;        /* the one accent: only on things that react */
   --grain: 0.18;
 
   --ar-line: #A9A69F;
@@ -112,6 +112,13 @@ button { font: inherit; color: inherit; }
   transition: transform .35s cubic-bezier(.3,1.6,.5,1);
 }
 .fig.is-left { --sx: -1; }
+/* Wide screens: Siwan stands in the middle of the statement and the words wrap around her
+   (lines are set by script; under 700px the sentence flows normally and she stands at its end) */
+.statement.is-wrapped { position: relative; text-wrap: wrap; }
+.statement .lines { display: block; position: relative; }
+.statement .line { display: block; position: relative; white-space: nowrap; }
+.statement .seg { position: absolute; top: 0; white-space: nowrap; }
+.statement.is-wrapped .fig { position: absolute; margin: 0; }
 .fig.is-up { --ty: -0.1em; }
 
 /* ==========================================================
@@ -142,8 +149,6 @@ button { font: inherit; color: inherit; }
   font-size: 19px; line-height: 1.5;
 }
 .updates time { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.updates li > span { transition: transform .35s cubic-bezier(.2,.7,.2,1); }
-.updates li:hover > span { transform: translateX(8px); }
 .updates li a { white-space: nowrap; text-decoration: none; padding: 0 2px; }
 .updates li a:hover { color: var(--accent); }
 .updates cite { font-style: italic; }
@@ -212,12 +217,6 @@ button { font: inherit; color: inherit; }
   display: flex; align-items: center; justify-content: center;
   font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums;
 }
-.wheel-hint { margin: 0; font-size: 13px; color: var(--muted); display: flex; gap: 6px; align-items: center; }
-.sound {
-  min-height: 44px; padding: 0 4px; border: 0; background: transparent; cursor: pointer;
-  font-size: 13px; color: var(--link); text-decoration: underline; text-underline-offset: 4px;
-}
-.sound[aria-pressed="true"] { color: var(--accent); }
 
 .foot { padding: 0 0 48px; font-size: 13px; color: var(--muted); }
 
@@ -229,7 +228,6 @@ button { font: inherit; color: inherit; }
 @media (max-width: 720px) {
   :root { --cover: 200px; --gutter: 16px; }
   .updates li { grid-template-columns: minmax(0, 1fr); font-size: 17px; }
-  .updates li:hover > span { transform: none; }
   .updates { padding-bottom: 96px; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -299,9 +297,6 @@ button { font: inherit; color: inherit; }
             </button>
             <div class="hub" aria-hidden="true" data-hub></div>
           </div>
-          <p class="wheel-hint">Spin the wheel ·
-            <button type="button" class="sound" aria-pressed="false" data-sound>Click sound off</button>
-          </p>
         </div>
       </div>
     </section>
@@ -337,7 +332,7 @@ const FINE = matchMedia('(hover: hover) and (pointer: fine)').matches;
 
 /* ---------- Section counts ---------- */
 document.querySelector('#updates [data-count]').textContent = document.querySelectorAll('#updates li').length;
-document.querySelector('[data-journey-count]').textContent = pad(TRACKS.length);
+document.querySelector('[data-journey-count]').textContent = TRACKS.length;
 
 /* ---------- Updates: show N, fold the rest ---------- */
 (function () {
@@ -407,6 +402,75 @@ document.querySelector('[data-journey-count]').textContent = pad(TRACKS.length);
     requestAnimationFrame(() => chars.forEach((c) => { c.style.transition = ''; }));
   };
 
+  /* Wrap the words around Siwan: fill each line left to right; on the lines beside her,
+     fill the part left of her, then the part right of her, so the sentence still reads in order */
+  const fig = st.querySelector('[data-fig]');
+  const lines = document.createElement('span');
+  lines.className = 'lines'; lines.setAttribute('aria-hidden', 'true');
+  const toInline = () => {
+    st.classList.remove('is-wrapped');
+    typed.textContent = '';
+    words.forEach((w, i) => { if (i) typed.appendChild(document.createTextNode(' ')); typed.appendChild(w); });
+    lines.remove();
+    fig.style.cssText = '';
+  };
+  const layout = () => {
+    toInline();
+    const W = st.clientWidth;
+    if (W < 700) return;                                   /* narrow: normal flow, Siwan at the end */
+    const cs = getComputedStyle(st), fs = parseFloat(cs.fontSize), lh = parseFloat(cs.lineHeight) || fs * 1.02;
+    const wid = words.map((w) => w.getBoundingClientRect().width);
+    const probe = document.createElement('span');
+    probe.textContent = '\u00a0'; probe.style.whiteSpace = 'pre';
+    typed.appendChild(probe); const sp = probe.getBoundingClientRect().width; probe.remove();
+    const BAND = 3, L0 = 1;                                /* she stands beside lines 2–4 */
+    const fh = Math.round(lh * 2.75), fw = fh * 190 / 490, gap = fs * 0.4;
+    const x0 = (W - fw) / 2 - gap, x1 = (W + fw) / 2 + gap;
+    const rows = []; let i = 0;
+    while (i < words.length) {
+      const n = rows.length, inBand = n >= L0 && n < L0 + BAND;
+      const segs = inBand ? [[0, x0], [x1, W]] : [[0, W]];
+      const row = segs.map(([a, b]) => {
+        const seg = { a, idx: [] }; let used = 0;
+        while (i < words.length) {
+          const need = seg.idx.length ? used + sp + wid[i] : wid[i];
+          if (need > b - a + 0.5) break;
+          seg.idx.push(i); used = need; i++;
+        }
+        return seg;
+      });
+      if (row.every((g) => !g.idx.length)) row[0].idx.push(i++);   /* a word wider than the gap: never loop forever */
+      rows.push(row);
+    }
+    while (rows.length < L0 + BAND) rows.push([]);          /* keep the band tall enough for her */
+    typed.textContent = '';
+    lines.textContent = '';
+    rows.forEach((row) => {
+      const line = document.createElement('span');
+      line.className = 'line'; line.style.height = lh + 'px';
+      row.forEach((g) => {
+        const seg = document.createElement('span');
+        seg.className = 'seg';
+        if (row.length > 1 && g === row[0]) seg.style.right = (W - x0) + 'px';   /* left of Siwan: hug her */
+        else seg.style.left = g.a + 'px';
+        g.idx.forEach((k, j) => { if (j) seg.appendChild(document.createTextNode(' ')); seg.appendChild(words[k]); });
+        line.appendChild(seg);
+      });
+      lines.appendChild(line);
+    });
+    st.insertBefore(lines, fig);
+    st.classList.add('is-wrapped');
+    const base = (lh - fs * 1.21) / 2 + fs * 0.969;          /* baseline inside a line (Inter metrics) */
+    const bottom = (L0 + BAND - 1) * lh + base;
+    fig.style.height = fh + 'px';
+    fig.style.left = ((W - fw) / 2) + 'px';
+    fig.style.top = (bottom - fh) + 'px';
+  };
+  const relayout = () => { if (FINE && !REDUCE) lock(); layout(); };
+  document.fonts.ready.then(relayout);
+  let rl;
+  window.addEventListener('resize', () => { clearTimeout(rl); rl = setTimeout(relayout, 120); });
+
   if (!FINE || REDUCE) return;
   let mx = -1e5, my = -1e5, raf = 0;
   const frame = () => {
@@ -430,9 +494,6 @@ document.querySelector('[data-journey-count]').textContent = pad(TRACKS.length);
     mx = e.clientX; my = e.clientY; ask();
   });
   st.addEventListener('pointerleave', () => { mx = my = -1e5; ask(); });
-  document.fonts.ready.then(lock);
-  let rt;
-  window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(lock, 120); });
 })();
 
 /* ---------- Siwan cut-out: faces the cursor, hops when touched ---------- */
@@ -463,7 +524,6 @@ document.querySelector('[data-journey-count]').textContent = pad(TRACKS.length);
   const hub = root.querySelector('[data-hub]');
   const wheel = root.querySelector('[data-wheel]');
   const notch = root.querySelector('[data-notch]');
-  const soundBtn = root.querySelector('[data-sound]');
   const n = TRACKS.length;
   const STEP = 32;                 /* degrees of wheel per track */
   const START = null;              /* set a number to open on a given track */
@@ -471,26 +531,6 @@ document.querySelector('[data-journey-count]').textContent = pad(TRACKS.length);
   let sel = START ?? (lastWithImg ?? 0);
   let rot = 0;                     /* how far the notch has turned */
 
-  /* Click sound: a tiny tick made in the browser, off until the visitor turns it on */
-  let ac = null, sound = false;
-  soundBtn.addEventListener('click', () => {
-    sound = !sound;
-    soundBtn.setAttribute('aria-pressed', String(sound));
-    soundBtn.textContent = sound ? 'Click sound on' : 'Click sound off';
-    if (sound && !ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { ac = null; } }
-    if (sound) tick();
-  });
-  function tick() {
-    if (!sound || !ac) return;
-    try {
-      const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
-      o.type = 'square'; o.frequency.value = 1900;
-      g.gain.setValueAtTime(0.035, t);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.022);
-      o.connect(g); g.connect(ac.destination);
-      o.start(t); o.stop(t + 0.03);
-    } catch (e) { /* no audio, no problem */ }
-  }
 
   const label = (t, i) => 'Track ' + pad(i + 1);
   const placeholder = () => { const s = document.createElement('span'); s.className = 'ph'; s.textContent = 'Photo'; return s; };
@@ -538,9 +578,8 @@ document.querySelector('[data-journey-count]').textContent = pad(TRACKS.length);
     if (next === sel) return false;
     sel = next;
     layout();
-    tick();
     if (navigator.vibrate) { try { navigator.vibrate(6); } catch (e) {} }
-    if (!REDUCE && hub.animate) hub.animate([{ color: 'var(--accent)', transform: 'scale(1.12)' }, { color: 'var(--ink)', transform: 'scale(1)' }], { duration: 380, easing: 'ease-out' });
+    if (!REDUCE && hub.animate) hub.animate([{ transform: 'scale(1.12)' }, { transform: 'scale(1)' }], { duration: 380, easing: 'ease-out' });   /* the number stays ink */
     return true;
   }
   const turn = (deg) => { rot += deg; notch.style.transform = `rotate(${rot}deg)`; };
